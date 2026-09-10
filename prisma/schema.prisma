@@ -1,0 +1,256 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String?
+  role          String    @default("USER") // USER | ADMIN
+  avatarUrl     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile             Profile?
+  preferences         UserPreference?
+  subscription        Subscription?
+  translationSessions TranslationSession[]
+  interviewSessions   InterviewSession[]
+  usageRecords        UsageRecord[]
+  feedbacks           Feedback[]
+}
+
+model Profile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nativeLanguage String   @default("kn") // Kannada default
+  targetLanguage String   @default("en") // English default
+  bio            String?
+  jobTitle       String?  @default("Software Engineer")
+  company        String?
+  avatarInitials String?  @default("LB")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme              String   @default("midnight") // midnight | arctic | emerald | violet | sunset
+  themeMode          String   @default("dark") // dark | light | system
+  reducedMotion      Boolean  @default(false)
+  voiceSpeed         Float    @default(1.0)
+  voicePitch         Float    @default(1.0)
+  autoPlayAudio      Boolean  @default(true)
+  retainAudioOptIn   Boolean  @default(false)
+  preferredVoiceId   String?  @default("default")
+  reduceAnimations   Boolean  @default(false)
+  noiseSuppression   Boolean  @default(true)
+  echoCancellation   Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
+}
+
+model Subscription {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier           String    @default("PRO") // FREE | PRO | BUSINESS
+  status         String    @default("ACTIVE")
+  minutesLimit   Int       @default(300)
+  minutesUsed    Int       @default(42)
+  currentPeriodEnd DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Language {
+  id               String   @id @default(cuid())
+  code             String   @unique // e.g. "kn", "en", "hi"
+  name             String   // e.g. "Kannada"
+  nativeName       String   // e.g. "ಕನ್ನಡ"
+  script           String?  // e.g. "Kannada"
+  flag             String   // e.g. "🇮🇳"
+  isSupportedSTT   Boolean  @default(true)
+  isSupportedTTS   Boolean  @default(true)
+  isSupportedTrans Boolean  @default(true)
+  popular          Boolean  @default(false)
+  voices           Voice[]
+  createdAt        DateTime @default(now())
+}
+
+model Voice {
+  id           String   @id @default(cuid())
+  voiceId      String   @unique // e.g. "kn-IN-Standard-A"
+  name         String   // e.g. "Kavya (Natural)"
+  languageCode String
+  language     Language @relation(fields: [languageCode], references: [code], onDelete: Cascade)
+  gender       String   // "FEMALE" | "MALE" | "NEUTRAL"
+  provider     String   // "OPENAI" | "GOOGLE" | "AZURE" | "BROWSER"
+  sampleUrl    String?
+  isDefault    Boolean  @default(false)
+}
+
+model TranslationSession {
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionType  String               @default("ROOM") // "ROOM" | "CONVERSATION" | "MEETING"
+  title        String               @default("Multilingual Bridge Session")
+  sourceLang   String               @default("kn")
+  targetLang   String               @default("en")
+  status       String               @default("ENDED") // "ACTIVE" | "ENDED" | "PAUSED"
+  durationSec  Int                  @default(0)
+  wordsCount   Int                  @default(0)
+  latencyAvgMs Int                  @default(420)
+  createdAt    DateTime             @default(now())
+  endedAt      DateTime?
+
+  messages     TranslationMessage[]
+  transcripts  Transcript[]
+}
+
+model TranslationMessage {
+  id             String             @id @default(cuid())
+  sessionId      String
+  session        TranslationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  senderRole     String             // "YOU" | "PARTNER"
+  speakerName    String             @default("Speaker")
+  sourceLang     String
+  targetLang     String
+  originalText   String
+  translatedText String
+  confidence     Float              @default(0.98)
+  latencyMs      Int                @default(380)
+  audioUrl       String?
+  timestamp      DateTime           @default(now())
+}
+
+model Transcript {
+  id          String             @id @default(cuid())
+  sessionId   String
+  session     TranslationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  fullTextRaw String
+  fullTextTrans String
+  createdAt   DateTime           @default(now())
+}
+
+model InterviewSession {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobRole         String             // e.g. "Software Engineer"
+  experienceLevel String             // e.g. "Senior", "Mid-level"
+  companyType     String             // e.g. "Global Tech Company"
+  difficulty      String             // "Standard" | "Challenging"
+  nativeLang      String             @default("kn")
+  targetLang      String             @default("en")
+  status          String             @default("COMPLETED") // "IN_PROGRESS" | "COMPLETED"
+  durationSec     Int                @default(720)
+  overallScore    Float?             @default(88.5)
+  grammarScore    Float?             @default(85.0)
+  vocabScore      Float?             @default(88.0)
+  clarityScore    Float?             @default(92.0)
+  paceScore       Float?             @default(87.0)
+  confidenceScore Float?             @default(89.0)
+  summaryFeedback String?
+  createdAt       DateTime           @default(now())
+  endedAt         DateTime?
+
+  messages        InterviewMessage[]
+}
+
+model InterviewMessage {
+  id              String           @id @default(cuid())
+  interviewId     String
+  interview       InterviewSession @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  speakerRole     String           // "AI_INTERVIEWER" | "CANDIDATE"
+  questionText    String?
+  answerNative    String?
+  answerTranslated String?
+  feedbackNote    String?
+  timestamp       DateTime         @default(now())
+}
+
+model UsageRecord {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actionType    String   // "TRANSLATION" | "TTS" | "INTERVIEW_PRACTICE"
+  sourceLang    String
+  targetLang    String
+  wordsCount    Int      @default(0)
+  audioDurationSec Int   @default(0)
+  providerUsed  String   @default("DEMO") // "OPENAI" | "GOOGLE" | "AZURE" | "DEMO"
+  createdAt     DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  eventType  String   // "SESSION_START" | "LATENCY_RECORD" | "ERROR_EVENT"
+  latencyMs  Int?
+  provider   String?
+  details    String?
+  createdAt  DateTime @default(now())
+}
+
+model Feedback {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rating     Int      @default(5)
+  category   String   @default("TRANSLATION_QUALITY")
+  comment    String
+  createdAt  DateTime @default(now())
+}
+
+model APIUsage {
+  id           String   @id @default(cuid())
+  provider     String   // "OPENAI" | "GOOGLE" | "AZURE"
+  serviceType  String   // "STT" | "TRANSLATION" | "TTS"
+  status       String   @default("HEALTHY") // "HEALTHY" | "DEGRADED" | "DOWN"
+  requestCount Int      @default(0)
+  errorCount   Int      @default(0)
+  avgLatencyMs Int      @default(320)
+  lastChecked  DateTime @default(now())
+}
+
+// Per-request usage telemetry for every real provider API call.
+// NOTE: secrets/keys are NEVER stored here — only usage metrics.
+model ApiUsageRecord {
+  id            String   @id @default(cuid())
+  userId        String? // null for anonymous demo usage
+  sessionId     String? // optional TranslationSession reference
+  provider      String // "GOOGLE" | "OPENAI" | "AZURE" | "DEMO"
+  service       String // "STT" | "TRANSLATION" | "TTS"
+  audioSeconds  Float    @default(0)
+  characters    Int      @default(0)
+  tokens        Int      @default(0)
+  latencyMs     Int      @default(0)
+  status        String   @default("SUCCESS") // "SUCCESS" | "ERROR" | "RATE_LIMITED"
+  errorCode     String?
+  estimatedCost Float    @default(0) // USD estimate from public list pricing
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([service, createdAt])
+  @@index([provider, createdAt])
+}
+
+// Runtime provider selection overrides (set by Admin UI). Secrets NEVER live here.
+model ProviderSetting {
+  id        String   @id @default(cuid())
+  service   String   @unique // "SPEECH" | "TRANSLATION" | "TTS"
+  provider  String // "GOOGLE" | "OPENAI" | "AZURE"
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
