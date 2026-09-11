@@ -152,7 +152,7 @@ node scripts/seed.mjs
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [https://vercel.com/kishorsvs-projects/lingua-bridge-translate-uf22](https://vercel.com/kishorsvs-projects/lingua-bridge-translate-uf22) in your browser.
 
 ---
 
