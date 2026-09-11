@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SUPPORTED_LANGUAGES, SUPPORTED_VOICES } from "@/lib/languages";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     // Try fetching from database first, fallback to static catalog
