@@ -152,7 +152,7 @@ node scripts/seed.mjs
 ```bash
 npm run dev
 ```
-Open [lingua-bridge-translate-uf22.vercel.app](lingua-bridge-translate-uf22.vercel.app) in your browser.
+Open [lingua-bridge-translate-m75u.vercel.app](lingua-bridge-translate-m75u.vercel.app) in your browser.
 
 ---
 
