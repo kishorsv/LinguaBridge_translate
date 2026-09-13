@@ -152,7 +152,13 @@ node scripts/seed.mjs
 ```bash
 npm run dev
 ```
-Open [lingua-bridge-translate-m75u.vercel.app](lingua-bridge-translate-m75u.vercel.app) in your browser.
+## 🌐 Live Demo
+
+<p align="center">
+  <a href="https://lingua-bridge-translate-m75u.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/🚀%20Live%20Demo-Lingua%20Bridge-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"/>
+  </a>
+</p>
 
 ---
 
