@@ -1,0 +1,58 @@
+import { readDB } from "@/lib/db";
+import { stats } from "@/lib/gamify";
+import Link from "next/link";
+import { CalendarDays, Trophy, Users, Rocket, Sparkles, ArrowRight, FlaskConical, Gamepad2, Brain } from "lucide-react";
+import GlassCard from "@/components/premium/GlassCard";
+import AnimatedNumber from "@/components/premium/AnimatedNumber";
+import StatusDot from "@/components/premium/StatusDot";
+
+export const dynamic = "force-dynamic";
+
+/** PHASE 2.1 — cinematic hero + command center. All numbers from live DB. */
+export default function Home() {
+  const db = readDB();
+  const s = stats();
+  const upcoming = db.events.filter((e: any) => e.status === "published").sort((a: any, b: any) => Number(new Date(a.date)) - Number(new Date(b.date)));
+  const nextW = upcoming.find((e: any) => e.category === "Technical Workshops") || db.workshops[0] || upcoming[0];
+  const nextHack = db.hackathons.find((h: any) => h.status === "active") || db.hackathons.find((h: any) => h.status === "upcoming");
+  const activeChallenge = db.challenges[0];
+  const latestProject = db.projects.filter((p: any) => p.status === "approved").slice(-1)[0];
+  const latestAnn = db.announcements.slice(-1)[0];
+  const heroStats = [
+    { icon: Users, label: "Students", value: s.members, hint: "registered members" },
+    { icon: FlaskConical, label: "Workshops", value: s.workshops, hint: "hands-on labs" },
+    { icon: Rocket, label: "Hackathons", value: s.hackathons, hint: "sprints run" },
+    { icon: Sparkles, label: "Projects", value: s.projects, hint: "approved builds" },
+    { icon: Trophy, label: "Tech Talks", value: s.techTalks, hint: "senior-junior sessions" },
+  ];
+  const upcoming4 = upcoming.slice(0, 4);
+  const ann3 = db.announcements.slice(-3).reverse();
+  return (
+    <div className="space-y-12">
+      <section className="glass animate-fade-up relative overflow-hidden p-8 shadow-card sm:p-12">
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-electric/20 blur-[100px]" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-cyanx/20 blur-[100px]" />
+        <p className="chip">Official student-led technical + social community</p>
+        <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-6xl">Learn Together. <span className="bg-gradient-to-r from-electric to-cyanx bg-clip-text text-transparent">Build Together.</span> Uplift Together.</h1>
+        <p className="mt-4 max-w-2xl text-slate-300">A student-led technical and social community focused on practical skills, innovation, collaboration, and industry readiness.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/events" className="btn-primary">Explore Events <ArrowRight size={16} /></Link>
+          <Link href="/register" className="btn-ghost">Join Community</Link>
+        </div>
+      </section>
+      <section aria-label="Live community statistics">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-xl font-bold">Live community pulse</h2>
+          <StatusDot label="Synced with database" tone="green" />
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {heroStats.map((c) => (
+            <GlassCard key={c.label} className="p-5" glow>
+              <c.icon className="text-cyanx" size={20} />
+              <p className="mt-2 font-display text-3xl font-bold"><AnimatedNumber value={c.value} /></p>
+              <p className="text-sm font-semibold">{c.label}</p>
+              <p className="text-xs text-muted">{c.hint} · live DB</p>
+            </GlassCard>
+          ))}
+        </div>
+      </section>

@@ -1,8 +1,11 @@
 node_modules/
+.next/
+out/
 dist/
-build/
+.env
+.env.local
+data/*.json
+!data/.gitkeep
 *.log
+tsconfig.tsbuildinfo
 .DS_Store
-Thumbs.db
-*.tmp
-*.temp

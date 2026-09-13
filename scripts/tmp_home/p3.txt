@@ -1,0 +1,28 @@
+      <section aria-label="Explore tracks" className="space-y-4">
+        <h2 className="font-display text-xl font-bold">Explore the community OS</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <Link href="/hackathons"><GlassCard className="p-4"><Rocket size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">Hackathons</p><p className="text-xs text-muted">{nextHack ? nextHack.title : s.hackathons + " total"}</p></GlassCard></Link>
+          <Link href="/coding"><GlassCard className="p-4"><Brain size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">Coding Arena</p><p className="text-xs text-muted">{db.challenges.length} challenges</p></GlassCard></Link>
+          <Link href="/ai-tools"><GlassCard className="p-4"><Sparkles size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">AI Tools</p><p className="text-xs text-muted">{db.aitools.length} curated</p></GlassCard></Link>
+          <Link href="/career"><GlassCard className="p-4"><Users size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">Career Hub</p><p className="text-xs text-muted">LinkedIn + GitHub</p></GlassCard></Link>
+          <Link href="/gaming"><GlassCard className="p-4"><Gamepad2 size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">Gaming + IQ</p><p className="text-xs text-muted">Squads and trivia</p></GlassCard></Link>
+          <Link href="/outcomes"><GlassCard className="p-4"><Trophy size={18} className="text-cyanx" /><p className="mt-2 text-sm font-bold">Impact</p><p className="text-xs text-muted">{s.certificates} certificates</p></GlassCard></Link>
+        </div>
+      </section>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="glass p-6 lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between"><h2 className="font-display text-xl font-bold">Upcoming events</h2><Link href="/events" className="text-sm text-cyanx">View all</Link></div>
+          <div className="grid gap-3 sm:grid-cols-2">{upcoming4.map((e: any) => (
+            <article key={e.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="chip">{e.category}</p><h3 className="mt-2 font-semibold">{e.title}</h3><p className="mt-1 text-xs text-muted">{e.date} · {e.time} · {e.venue}</p><div className="mt-3 flex gap-2"><Link href={`/events/${e.id}`} className="btn-ghost !px-3 !py-1.5 !text-xs">Details</Link><Link href={`/events/${e.id}`} className="btn-primary !px-3 !py-1.5 !text-xs">Register</Link></div></article>))}
+          </div>
+          {upcoming4.length === 0 && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-muted">No upcoming events yet.</p>}
+        </section>
+        <aside className="glass p-6">
+          <h2 className="font-display text-xl font-bold">Announcements</h2>
+          <div className="mt-3 grid gap-3">{ann3.map((a: any) => (<div key={a.id} className="rounded-xl border border-white/10 p-3"><p className="text-xs text-cyanx">{a.tag}</p><p className="font-semibold">{a.title}</p><p className="text-sm text-muted">{a.body}</p></div>))}{ann3.length === 0 && <p className="text-sm text-muted">No announcements yet.</p>}</div>
+          <div className="mt-4 flex items-center gap-2 text-xs text-muted"><CalendarDays size={14} /> Live DB sync on every page load.</div>
+        </aside>
+      </div>
+    </div>
+  );
+}
