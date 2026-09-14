@@ -18,7 +18,7 @@ export default function Footer() {
           </div></nav>
         <nav aria-label="Community"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">Community</p>
           <div className="grid gap-2 text-sm text-slate-300">
-            <Link href="/about">Governance &amp; Team</Link><Link href="/outcomes">Impact</Link><Link href="/social-impact">Social Impact</Link><Link href="/announcements">Announcements</Link><Link href="/verify/CERT-2026-001">Verify Certificate</Link>
+            <Link href="/about">Governance &amp; Team</Link><Link href="/members">Member Directory</Link><Link href="/contact">Contact</Link><Link href="/search">Search</Link><Link href="/outcomes">Impact</Link><Link href="/social-impact">Social Impact</Link><Link href="/announcements">Announcements</Link><Link href="/verify/CERT-2026-001">Verify Certificate</Link>
           </div></nav>
       </div>
       <div className="border-t border-white/10 py-4 text-center text-xs text-muted">© {new Date().getFullYear()} TechSprint Student Community · Built for learning · Certificates are community recognitions unless institution-approved.</div>

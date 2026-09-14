@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { readDB, writeDB, nowISO, uid } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
@@ -11,7 +13,9 @@ export async function GET() {
     resources: db.resources.filter((r: any) => r.status === "published"),
     announcements: db.announcements.slice().reverse(),
     techtalks: db.techtalks, aitools: db.aitools, gallery: db.gallery, workshops: db.workshops,
-    feedback: db.feedback.slice().reverse().slice(0, 100)
+    feedback: db.feedback.slice().reverse().slice(0, 100),
+    mentorshipRequests: db.mentorshipRequests.slice().reverse().slice(0, 100),
+    hackathonTeams: db.hackathonTeams, badges: db.badges
   });
 }
 export async function POST(req: Request) {
@@ -58,6 +62,15 @@ export async function POST(req: Request) {
     const n = db.notifications.find((x: any) => x.id === b.id && x.userId === me.id);
     if (n) { n.read = true; writeDB(db); }
     return NextResponse.json({ ok: true });
+  }
+  if (b.kind === "mentorship-request") {
+    const me2 = me;
+    const exists = db.mentorshipRequests.some((r: any) => r.studentId === me2.id && r.status === "pending");
+    if (exists) return NextResponse.json({ error: "You already have a pending mentorship request." }, { status: 409 });
+    const req = { id: uid("mreq"), studentId: me2.id, studentName: me2.name, mentorName: String(b.mentorName || "Any senior mentor").slice(0, 80), topic: String(b.topic || "").slice(0, 120), message: String(b.message || "").slice(0, 500), status: "pending", createdAt: nowISO() };
+    if (!req.topic) return NextResponse.json({ error: "Topic required" }, { status: 400 });
+    db.mentorshipRequests.push(req); writeDB(db);
+    return NextResponse.json({ ok: true, message: "Mentorship request submitted — the committee will connect you soon.", request: req });
   }
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }

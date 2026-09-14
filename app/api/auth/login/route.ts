@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { readDB } from "@/lib/db";
 import { verifyPassword, signToken, SESSION_COOKIE } from "@/lib/auth";

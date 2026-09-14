@@ -36,5 +36,22 @@ export interface AITool { id: string; name: string; category: string; descriptio
 export interface TechTalk { id: string; topic: string; speaker: string; speakerBio: string; date: string; time: string; venue: string; status: "upcoming" | "completed"; questions: { id: string; user: string; text: string; createdAt: string }[]; resources: string[]; createdAt: string; }
 export interface ChecklistProgress { userId: string; checklist: string; items: Record<string, boolean>; updatedAt: string; }
 
+/* ── Phase: complete community platform additions ─────────────── */
+export interface MentorProfile { name: string; department: string; topics: string[]; }
+export interface CommunitySettings {
+  communityName: string; tagline: string; vision: string; mission: string; description: string;
+  contactEmail: string; department: string; facultyAdvisor: string; studentLead: string;
+  github: string; linkedin: string; mentors: MentorProfile[]; updatedAt: string;
+}
+export interface MentorshipRequest {
+  id: string; studentId: string; studentName: string; mentorName: string;
+  topic: string; message: string; status: "pending" | "accepted" | "completed"; createdAt: string;
+}
+export interface HackathonTeam {
+  id: string; hackathonId: string; name: string; leaderId: string; leaderName: string;
+  members: string[]; skills: string[]; project: string; github: string; demo: string;
+  submitted: boolean; createdAt: string;
+}
+
 export const EVENT_CATEGORIES = ["Technical Workshops","Coding & Problem Solving","Hackathons","Senior-Junior Tech Talks","AI & Developer Tools","LinkedIn & GitHub","Career & Placement","Gaming & E-Sports","IQ / Logical Thinking","Social Impact","Tech Talks","Community Events"];
 export const ADMIN_ROLES: Role[] = ["SUPER_ADMIN","FACULTY_ADVISOR","STUDENT_LEAD","EVENT_COORDINATOR","CONTENT_MANAGER"];

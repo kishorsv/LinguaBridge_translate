@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { readDB, writeDB, nowISO, uid } from "@/lib/db";
 import { currentUser } from "@/lib/auth";

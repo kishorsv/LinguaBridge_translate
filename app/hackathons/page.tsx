@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import GlassCard from "@/components/premium/GlassCard";
 import StatusDot from "@/components/premium/StatusDot";
 import { SectionHeading } from "@/components/premium/Section";
-/** PHASE 2.5 — Hackathon Center with full detail surface. Live DB only. */
+import HackathonTeams from "@/components/hackathon/HackathonTeams";
+/** PHASE 2.5+ — Hackathon Center with team formation. Live DB only. */
 export default function HackathonsPage() {
   const db = readDB();
   const upcoming = db.hackathons.filter((h: any) => h.status === "upcoming");
@@ -17,6 +18,7 @@ export default function HackathonsPage() {
   return (
     <div className="space-y-8">
       <SectionHeading eyebrow="12–24 hr sprints" title="Hackathon Center" sub="Themes, problem statements, rules, timeline, teams, mentors, judges, submissions and results." status={{ label: `${db.hackathons.length} hackathons`, tone: "amber" }} />
+      <HackathonTeams hackathons={db.hackathons.map((h: any) => ({ id: h.id, title: h.title, status: h.status, teamSize: h.teamSize }))} allUsers={db.users.map((u: any) => ({ id: u.id, name: u.name }))} />
       {secs.map(([t, list, tone]) => (
         <section key={t}><h2 className="mb-3 flex items-center gap-2 font-display text-xl font-bold">{t} <span className="chip">{list.length}</span></h2>
           {list.length === 0 ? <div className="glass p-6 text-sm text-muted">No {t.toLowerCase()} hackathons right now.</div> : (
@@ -36,7 +38,7 @@ export default function HackathonsPage() {
                   </div>
                 )}
                 {h.winners?.length > 0 && <div className="mt-2 rounded-xl bg-yellow-400/10 p-2 text-xs">Winners: {h.winners.map((w: any) => `${w.team} (${w.project})`).join(", ")}</div>}
-                <p className="mt-2 text-xs text-muted">{h.registrations || 0} registrations · Teams form via event registration.</p>
+                <p className="mt-2 text-xs text-muted">{h.registrations || 0} registrations · Teams form below.</p>
               </GlassCard>))}</div>)}
         </section>
       ))}

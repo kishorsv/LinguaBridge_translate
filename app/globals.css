@@ -27,3 +27,180 @@ body { @apply bg-void text-slate-100 font-body antialiased; }
 .animate-fade-up { animation: fadeUp .7s ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .grid-bg { background-image: linear-gradient(rgba(120,160,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(120,160,255,.06) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 100%); }
+
+/* ── Cinematic background system ─────────────────────────────── */
+html, body { overflow-x: hidden; }
+.cinema-bleed { background: linear-gradient(180deg, rgba(2,4,14,.62), rgba(4,9,22,.18) 34%, rgba(4,9,22,.3) 62%, rgba(2,4,14,.78)); }
+.cinema-glow { background: radial-gradient(ellipse 70% 46% at 28% 16%, rgba(47,123,255,.22), transparent 72%); }
+.cinema-vignette { background: radial-gradient(ellipse 125% 125% at 50% 44%, rgba(0,0,0,0), rgba(0,0,0,.5) 100%); }
+.grain {
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+  animation: grainShift 9s steps(1) infinite;
+}
+@keyframes grainShift {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-4%, 2%); }
+  40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, 4%); }
+  80% { transform: translate(3%, 2%); } 100% { transform: translate(0, 0); }
+}
+
+/* Hero entrance: blur + rise, staggered via inline animation-delay */
+.hero-line {
+  opacity: 0;
+  transform: translateY(44px);
+  filter: blur(12px);
+  animation: heroIn .95s cubic-bezier(.16, 1, .3, 1) both;
+  will-change: opacity, transform, filter;
+}
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(44px); filter: blur(12px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.hero-big { text-shadow: 0 2px 24px rgba(47,123,255,.28), 0 0 60px rgba(5,9,20,.8); }
+
+/* ── Vesper-style staged appear system (badge / headline / lede / CTAs / stats) ── */
+.hero-appear {
+  animation-duration: 1.05s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+  animation-delay: var(--d, .08s);
+  will-change: opacity, transform, filter;
+}
+@keyframes inScale { from { opacity: 0; transform: scale(.84); } to { opacity: 1; transform: scale(1); } }
+@keyframes inSoft  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes inMask  { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+@keyframes inPop   { 0% { transform: scale(.9); } 70% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes inBtn   { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes inSide  { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes inStat  { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes inStar  { 0% { transform: scale(.2) rotate(-50deg); } 65% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1) rotate(0deg); } }
+@keyframes inEm    { from { opacity: .35; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+.hero-appear--scale { animation-name: inScale; }
+.hero-appear--soft  { animation-name: inSoft; }
+.hero-appear--mask  { animation-name: inMask; }
+.hero-appear--pop   { animation-name: inPop; }
+.hero-appear--btn   { animation-name: inBtn; }
+.hero-appear--side  { animation-name: inSide; }
+.hero-appear--stat  { animation-name: inStat; }
+.hero-appear--star  { animation-name: inStar; animation-duration: .9s; }
+.hero-appear--em    { animation-name: inEm; animation-duration: 1.2s; }
+
+/* Two-line masked headline */
+.headline-line { display: block; overflow: hidden; padding: .06em .15em .14em; }
+/* Italic serif accent word (local stacks — offline-safe, no network fetch) */
+.hero-serif { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; font-size: 1.07em; letter-spacing: -.03em; }
+
+/* Gradient badge with star, per reference design */
+.badge-cinema {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 15px; border-radius: 6px; border: 1px solid rgba(148,180,255,.22);
+  background: linear-gradient(90deg, rgba(47,123,255,.30) 0%, #131c33 55%, #070b16 100%);
+  color: #eef2ff; font-size: 12.5px; font-weight: 500; letter-spacing: -.01em;
+}
+.badge-cinema svg { width: 17px; height: 17px; fill: #fff; filter: drop-shadow(0 0 4px rgba(34,211,238,.55)); }
+
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .85s ease, transform .85s cubic-bezier(.16, 1, .3, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Scroll cue */
+.cue { animation: cueDrop 2.2s ease-in-out infinite; }
+@keyframes cueDrop {
+  0%, 100% { transform: translateY(0); opacity: .85; }
+  50% { transform: translateY(7px); opacity: .35; }
+}
+
+/* Section number accent */
+.sec-num { text-shadow: 0 0 18px rgba(47,123,255,.35); }
+
+/* Accessibility: never let animation hide content */
+@media (prefers-reduced-motion: reduce) {
+  .hero-line { opacity: 1; transform: none; filter: none; animation: none; }
+  .hero-appear, .hero-appear--em, .hero-appear--star { opacity: 1; transform: none; filter: none; animation: none; }
+  .reveal { opacity: 1; transform: none; }
+  .cue { animation: none; opacity: .5; }
+}
+
+/* ── Earth / Space cinematic background ───────────────────────── */
+
+/* Very slow floating motion on the Earth sphere */
+.earth-float {
+  animation: earthFloat 32s ease-in-out infinite;
+}
+@keyframes earthFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: -10px -6px; }
+}
+
+/* Atmospheric glow breathing */
+.atmosphere-glow {
+  animation: atmosphereBreath 14s ease-in-out infinite;
+}
+@keyframes atmosphereBreath {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* Star field — two layers of CSS box-shadow stars */
+.stars-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stars-slow, .stars-fast {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: transparent;
+}
+.stars-slow {
+  box-shadow:
+    120px 80px rgba(255,255,255,0.7), 340px 200px rgba(255,255,255,0.5),
+    560px 120px rgba(255,255,255,0.6), 780px 300px rgba(255,255,255,0.4),
+    900px 50px rgba(255,255,255,0.7), 1100px 180px rgba(255,255,255,0.5),
+    1300px 400px rgba(255,255,255,0.6), 200px 500px rgba(255,255,255,0.4),
+    450px 600px rgba(255,255,255,0.7), 700px 700px rgba(255,255,255,0.5),
+    1000px 550px rgba(255,255,255,0.6), 1250px 650px rgba(255,255,255,0.4),
+    150px 750px rgba(255,255,255,0.7), 500px 850px rgba(255,255,255,0.5),
+    850px 900px rgba(255,255,255,0.6), 1150px 800px rgba(255,255,255,0.4),
+    300px 950px rgba(255,255,255,0.7), 650px 1050px rgba(255,255,255,0.5),
+    950px 1100px rgba(255,255,255,0.6), 1200px 950px rgba(255,255,255,0.4);
+  animation: twinkleSlow 6s ease-in-out infinite;
+}
+.stars-fast {
+  box-shadow:
+    80px 150px rgba(180,210,255,0.8), 250px 350px rgba(180,210,255,0.6),
+    480px 80px rgba(180,210,255,0.7), 650px 450px rgba(180,210,255,0.5),
+    820px 250px rgba(180,210,255,0.8), 1050px 500px rgba(180,210,255,0.6),
+    150px 600px rgba(180,210,255,0.7), 400px 750px rgba(180,210,255,0.5),
+    750px 650px rgba(180,210,255,0.8), 980px 850px rgba(180,210,255,0.6),
+    1180px 700px rgba(180,210,255,0.7), 320px 1000px rgba(180,210,255,0.5),
+    580px 1100px rgba(180,210,255,0.8), 880px 1150px rgba(180,210,255,0.6),
+    1100px 1050px rgba(180,210,255,0.7);
+  animation: twinkleFast 3.5s ease-in-out infinite;
+}
+@keyframes twinkleSlow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes twinkleFast {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-float { animation: none; }
+  .atmosphere-glow { animation: none; }
+  .stars-slow, .stars-fast { animation: none; opacity: 0.6; }
+}

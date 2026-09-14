@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { readDB } from "@/lib/db";
 import { leaderboard } from "@/lib/gamify";

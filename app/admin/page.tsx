@@ -5,7 +5,8 @@ import { EventsTab } from "@/components/admin/EventsTab";
 import { ApprovalsTab } from "@/components/admin/ApprovalsTab";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { FeedbackTab } from "@/components/admin/FeedbackTab";
-const TABS = ["Overview","Events","Approvals","Content","Feedback"] as const;
+import { BadgesTab } from "@/components/admin/BadgesTab";
+const TABS = ["Overview","Events","Approvals","Content","Badges","Feedback"] as const;
 type Tab = typeof TABS[number];
 export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("Overview");
@@ -42,12 +43,19 @@ export default function AdminPage() {
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
           {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={tab === t ? "btn-primary !py-2" : "btn-ghost !py-2"}>{t}{t === "Approvals" && pending.length > 0 ? ` (${pending.length})` : ""}</button>)}
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+          <span className="text-xs text-muted">Export:</span>
+          {(['registrations', 'attendance', 'students', 'leaderboard'] as const).map((t) => (
+            <a key={t} href={`/api/admin/export?type=${t}`} className="btn-ghost !py-1 text-xs">{t}.csv</a>
+          ))}
+        </div>
         {msg && <p role="status" className="mt-3 rounded-xl border border-white/10 bg-white/5 p-2 text-sm">{msg}</p>}
       </div>
       {tab === "Overview" && <OverviewTab totals={totals} byMonth={d.byMonth} byCat={d.byCat} />}
       {tab === "Events" && <EventsTab events={events} act={act} reload={load} />}
       {tab === "Approvals" && <ApprovalsTab content={content} act={act} />}
       {tab === "Content" && <ContentTab content={content} act={act} />}
+      {tab === "Badges" && <BadgesTab badges={content?.badges || []} users={d.users || []} act={act} />}
       {tab === "Feedback" && <FeedbackTab feedback={d.feedback} announcements={content?.announcements || []} act={act} />}
     </div>
   );

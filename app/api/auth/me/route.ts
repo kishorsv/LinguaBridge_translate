@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { currentUser, SESSION_COOKIE } from "@/lib/auth";
 export async function GET() {

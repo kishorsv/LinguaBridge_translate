@@ -1,6 +1,10 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { readDB, writeDB, nowISO, uid } from "@/lib/db";
 import { currentUser, isAdminRole } from "@/lib/auth";
+import { getSettings, saveSettings } from "@/lib/settings";
+const SETTING_KEYS = ["communityName", "tagline", "vision", "mission", "description", "contactEmail", "department", "facultyAdvisor", "studentLead", "github", "linkedin"];
 export async function POST(req: Request) {
   const me = currentUser();
   if (!me || !isAdminRole(me.role)) return NextResponse.json({ error: "Admin only" }, { status: 403 });
@@ -17,6 +21,17 @@ export async function POST(req: Request) {
     p.status = b.kind === "approve-project" ? "approved" : "rejected";
   } else if (b.kind === "workshop") {
     db.workshops.push({ id: uid("ws"), title: b.title, category: "Technical Workshops", description: b.description || "", date: b.date, time: b.time || "10:00 AM", venue: b.venue || "Lab 1", organizer: me.name, speaker: b.speaker || me.name, capacity: 60, registered: 0, deadline: b.date, status: "published", banner: "", rules: [], resources: [], attendanceCode: Math.random().toString(36).slice(2, 8).toUpperCase(), createdBy: me.id, createdAt: nowISO(), duration: "2 hours", level: "Beginner", objectives: [], prerequisites: [], instructor: b.speaker || me.name });
+  } else if (b.kind === "settings") {
+    const fields: any = {};
+    for (const k of SETTING_KEYS) if (b[k] !== undefined) fields[k] = String(b[k]).slice(0, 500);
+    saveSettings(fields, typeof b.mentorsText === "string" ? b.mentorsText : undefined);
+  } else if (b.action === "create_badge") {
+    if (!b.name || !b.userId) return NextResponse.json({ error: "name and userId required" }, { status: 400 });
+    db.badges.push({ id: uid("bdg"), userId: b.userId, name: b.name, icon: b.icon || "🏅", awardedFor: b.awardedFor || "Custom achievement", createdAt: nowISO() });
+  } else if (b.action === "delete_badge") {
+    const idx = db.badges.findIndex((x: any) => x.id === b.id);
+    if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    db.badges.splice(idx, 1);
   } else return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   writeDB(db);
   return NextResponse.json({ ok: true });
@@ -33,6 +48,8 @@ export async function GET() {
     totals: { users: db.users.length, events: db.events.length, registrations: db.registrations.length, attendance: db.attendance.length, projects: db.projects.length, certificates: db.certificates.length, feedback: db.feedback.length },
     byMonth: Object.entries(byMonth).sort().map(([month, count]) => ({ month, count })),
     byCat: Object.entries(byCat).map(([cat, count]) => ({ cat, count })),
-    recent: db.registrations.slice(-10).reverse(), feedback: db.feedback.slice(-20).reverse()
+    recent: db.registrations.slice(-10).reverse(), feedback: db.feedback.slice(-20).reverse(),
+    users: db.users.map((u: any) => ({ id: u.id, name: u.name, email: u.email, role: u.role, department: u.department, semester: u.semester })),
+    settings: getSettings()
   });
 }
