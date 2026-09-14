@@ -7,5 +7,9 @@ dist/
 data/*.json
 !data/.gitkeep
 *.log
+*.swo
+*.swp
+probe_home.txt
+.env.example
 tsconfig.tsbuildinfo
 .DS_Store
