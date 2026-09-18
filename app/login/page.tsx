@@ -11,7 +11,8 @@ export default function LoginPage() {
     const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
     const d = await res.json(); setLoading(false);
     if (!res.ok) { setErr(d.error || "Login failed"); return; }
-    r.push(d.user.role === "STUDENT" ? "/dashboard" : "/admin"); r.refresh();
+    // NOTE: no r.refresh() — same-tick push+refresh races the navigation.
+    r.push(d.user.role === "STUDENT" ? "/dashboard" : "/admin");
   }
   return (
     <div className="mx-auto max-w-md">
@@ -25,7 +26,8 @@ export default function LoginPage() {
           {err && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{err}</p>}
           <button className="btn-primary justify-center" disabled={loading}>{loading ? "Logging in…" : "Login"}</button>
         </form>
-        <p className="mt-4 text-sm text-muted">New here? <Link href="/register" className="text-cyanx">Create account</Link></p>
+        <p className="mt-4 text-sm text-muted"><Link href="/forgot-password" className="text-cyanx">Forgot password?</Link></p>
+        <p className="mt-2 text-sm text-muted">New here? <Link href="/register" className="text-cyanx">Create account</Link></p>
       </div>
     </div>
   );

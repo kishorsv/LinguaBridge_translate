@@ -1,5 +1,7 @@
 import { readDB, writeDB, nowISO } from "./db";
+import type { DB } from "./db";
 import type { CommunitySettings, MentorProfile } from "./types";
+import { resolvePreset, resolveStyle } from "./bg-presets";
 
 /**
  * Community content settings — everything admin-configurable per spec.
@@ -20,6 +22,10 @@ export const DEFAULT_SETTINGS: CommunitySettings = {
   linkedin: "",
   mentors: [],
   updatedAt: "",
+  backgroundUrl: "",
+  backgroundType: "image",
+  backgroundPreset: "aurora",
+  backgroundStyle: "",
 };
 
 export function getSettings(): CommunitySettings {
@@ -29,6 +35,9 @@ export function getSettings(): CommunitySettings {
     ...DEFAULT_SETTINGS,
     ...stored,
     mentors: Array.isArray(stored.mentors) ? stored.mentors : [],
+    // Normalise every read so a bad/hand-edited value can never reach the UI.
+    backgroundPreset: resolvePreset(stored.backgroundPreset),
+    backgroundStyle: resolveStyle(stored.backgroundStyle),
   };
 }
 
@@ -54,12 +63,25 @@ export function mentorsToText(mentors: MentorProfile[]): string {
     .join("\n");
 }
 
-export function saveSettings(fields: Partial<CommunitySettings>, mentorsText?: string): CommunitySettings {
-  const db = readDB();
+/**
+ * Persist community settings.
+ *
+ * IMPORTANT: pass the caller's `db` when the caller will also write that same
+ * database afterwards. Without it, the caller's stale copy (read before this
+ * call) would overwrite the settings we just saved — silently losing them.
+ */
+export function saveSettings(fields: Partial<CommunitySettings>, mentorsText?: string, existing?: DB): CommunitySettings {
+  const db = existing ?? readDB();
+  const base = getSettings();
   const next: CommunitySettings = {
-    ...getSettings(),
+    ...base,
     ...fields,
-    mentors: parseMentors(mentorsText),
+    // Only touch the mentor directory when it was actually submitted — otherwise
+    // a partial save (e.g. background settings) would silently wipe it.
+    mentors: typeof mentorsText === "string" ? parseMentors(mentorsText) : base.mentors,
+    // Keep the stored value valid so a tampered/typo'd preset never lands in the DB.
+    backgroundPreset: resolvePreset(fields.backgroundPreset ?? base.backgroundPreset),
+    backgroundStyle: resolveStyle(fields.backgroundStyle ?? base.backgroundStyle),
     updatedAt: nowISO(),
   };
   db.settings = next;

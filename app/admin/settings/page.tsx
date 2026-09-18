@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BG_PRESETS, PRESET_KEYS, presetSwatch } from "@/lib/bg-presets";
 
 const FIELDS: [string, string, string][] = [
   ["communityName", "Community name", "text"],
@@ -13,6 +14,8 @@ const FIELDS: [string, string, string][] = [
   ["studentLead", "Student lead", "text"],
   ["github", "GitHub link", "text"],
   ["linkedin", "LinkedIn link", "text"],
+  ["backgroundUrl", "Site background media URL (image or video) — blank = built-in animated background", "text"],
+  ["backgroundType", "Site background media type", "select:image,video"],
 ];
 
 /** Admin site-content control — community info stays configurable across academic years. */
@@ -30,6 +33,7 @@ export default function AdminSettingsPage() {
         const s = a.settings || {};
         const v: Record<string, string> = {};
         for (const [k] of FIELDS) v[k] = String(s[k] || "");
+        v.backgroundPreset = String(s.backgroundPreset || PRESET_KEYS[0]);
         setD(a);
         setF(v);
         setMentors((s.mentors || []).map((m: any) => `${m.name} | ${m.department} | ${m.topics.join(", ")}`).join("\n"));
@@ -58,11 +62,51 @@ export default function AdminSettingsPage() {
         {FIELDS.map(([k, label, type]) => (
           <label key={k} className="block">
             <span className="label">{label}</span>
-            {type === "textarea"
-              ? <textarea className="input" rows={2} value={f[k] || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
-              : <input className="input" value={f[k] || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} />}
+            {type === "textarea" ? (
+              <textarea className="input" rows={2} value={f[k] || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+            ) : type.startsWith("select:") ? (
+              <select className="input" value={f[k] || type.slice(7).split(",")[0]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
+                {type.slice(7).split(",").map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+            ) : (
+              <input className="input" value={f[k] || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+            )}
           </label>
         ))}
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+          <span className="label">Built-in background mood</span>
+          <p className="mb-3 text-xs text-muted">
+            Choose the ambient look used across the whole site. Applies instantly when saved — no rebuild.
+            Ignored while a custom media URL above is set.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {PRESET_KEYS.map((k) => {
+              const active = (f.backgroundPreset || PRESET_KEYS[0]) === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setF({ ...f, backgroundPreset: k })}
+                  aria-pressed={active}
+                  title={BG_PRESETS[k].blurb}
+                  className={`group relative h-20 w-32 overflow-hidden rounded-lg border text-left transition ${
+                    active ? "border-cyanx ring-2 ring-cyanx/40" : "border-white/10 hover:border-white/30"
+                  }`}
+                >
+                  <span aria-hidden className="absolute inset-0" style={{ background: presetSwatch(k) }} />
+                  <span className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                    {BG_PRESETS[k].label}
+                  </span>
+                  {active && (
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-cyanx px-1.5 text-[10px] font-bold text-black">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <label className="block">
           <span className="label">Mentor directory — one per line: Name | Department | Topic1, Topic2</span>
           <textarea className="input font-mono" rows={4} value={mentorsText} onChange={(e) => setMentors(e.target.value)} placeholder="Aria Sharma | CSE | Python, React, Career" />

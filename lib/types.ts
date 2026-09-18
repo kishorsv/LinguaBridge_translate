@@ -42,6 +42,12 @@ export interface CommunitySettings {
   communityName: string; tagline: string; vision: string; mission: string; description: string;
   contactEmail: string; department: string; facultyAdvisor: string; studentLead: string;
   github: string; linkedin: string; mentors: MentorProfile[]; updatedAt: string;
+  /** Optional custom site background media (admin-configurable; env var is the fallback). */
+  backgroundUrl: string; backgroundType: "image" | "video";
+  /** Built-in animated background preset key (see lib/bg-presets — 12 presets). */
+  backgroundPreset: string;
+  /** Optional animation-engine override; "" = use the preset's own style. */
+  backgroundStyle: string;
 }
 export interface MentorshipRequest {
   id: string; studentId: string; studentName: string; mentorName: string;

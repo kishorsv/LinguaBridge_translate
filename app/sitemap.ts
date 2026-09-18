@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "", "/events", "/workshops", "/hackathons", "/coding", "/tech-talks",
     "/ai-tools", "/projects", "/resources", "/leaderboard", "/members",
     "/announcements", "/calendar", "/career", "/gaming", "/outcomes",
-    "/social-impact", "/about", "/contact", "/login", "/register",
+    "/social-impact", "/about", "/contact", "/translate", "/login", "/register",
   ].map((p) => ({ url: `${b}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 }));
 
   const db = readDB();

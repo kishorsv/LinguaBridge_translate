@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { readDB, writeDB, nowISO, uid } from "@/lib/db";
 import { currentUser, isAdminRole } from "@/lib/auth";
 import { getSettings, saveSettings } from "@/lib/settings";
-const SETTING_KEYS = ["communityName", "tagline", "vision", "mission", "description", "contactEmail", "department", "facultyAdvisor", "studentLead", "github", "linkedin"];
+const SETTING_KEYS = ["communityName", "tagline", "vision", "mission", "description", "contactEmail", "department", "facultyAdvisor", "studentLead", "github", "linkedin", "backgroundUrl", "backgroundType", "backgroundPreset", "backgroundStyle"];
 export async function POST(req: Request) {
   const me = currentUser();
   if (!me || !isAdminRole(me.role)) return NextResponse.json({ error: "Admin only" }, { status: 403 });
@@ -24,7 +24,9 @@ export async function POST(req: Request) {
   } else if (b.kind === "settings") {
     const fields: any = {};
     for (const k of SETTING_KEYS) if (b[k] !== undefined) fields[k] = String(b[k]).slice(0, 500);
-    saveSettings(fields, typeof b.mentorsText === "string" ? b.mentorsText : undefined);
+    // Assign back onto this request's db so the writeDB(db) below persists the
+    // settings instead of overwriting them with a stale copy.
+    db.settings = saveSettings(fields, typeof b.mentorsText === "string" ? b.mentorsText : undefined, db);
   } else if (b.action === "create_badge") {
     if (!b.name || !b.userId) return NextResponse.json({ error: "name and userId required" }, { status: 400 });
     db.badges.push({ id: uid("bdg"), userId: b.userId, name: b.name, icon: b.icon || "🏅", awardedFor: b.awardedFor || "Custom achievement", createdAt: nowISO() });

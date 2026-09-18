@@ -11,7 +11,10 @@ export default function RegisterPage() {
     const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
     const d = await res.json(); setLoading(false);
     if (!res.ok) { setErr(d.error || "Registration failed"); return; }
-    r.push("/dashboard"); r.refresh();
+    // NOTE: no r.refresh() here — calling it in the same tick as push() races the
+    // navigation and can strand the user on /register. The navbar re-fetches
+    // /api/auth/me on mount, so the UI updates without it.
+    r.push("/dashboard");
   }
   const inp = "input";
   return (

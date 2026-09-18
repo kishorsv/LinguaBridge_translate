@@ -6,7 +6,8 @@ import { ApprovalsTab } from "@/components/admin/ApprovalsTab";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { FeedbackTab } from "@/components/admin/FeedbackTab";
 import { BadgesTab } from "@/components/admin/BadgesTab";
-const TABS = ["Overview","Events","Approvals","Content","Badges","Feedback"] as const;
+import { SecurityTab } from "@/components/admin/SecurityTab";
+const TABS = ["Overview","Events","Approvals","Content","Badges","Feedback","Security"] as const;
 type Tab = typeof TABS[number];
 export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("Overview");
@@ -37,7 +38,7 @@ export default function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <p className="chip">Admin console · clean + fast</p>
+        <p className="chip">Admin Command Center · Live Database</p>
         <h1 className="mt-2 font-display text-3xl font-bold">Operations Overview</h1>
         <p className="mt-1 text-sm text-muted">Create → edit → publish / unpublish / cancel → delete. Approvals: pending → review → approved / rejected → published.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
@@ -57,6 +58,7 @@ export default function AdminPage() {
       {tab === "Content" && <ContentTab content={content} act={act} />}
       {tab === "Badges" && <BadgesTab badges={content?.badges || []} users={d.users || []} act={act} />}
       {tab === "Feedback" && <FeedbackTab feedback={d.feedback} announcements={content?.announcements || []} act={act} />}
+      {tab === "Security" && <SecurityTab />}
     </div>
   );
 }

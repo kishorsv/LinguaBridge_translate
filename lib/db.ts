@@ -11,6 +11,8 @@ export interface DB {
   notifications: any[]; feedback: any[]; challenges: any[]; submissions: any[];
   gallery: any[]; aitools: any[]; techtalks: any[]; checklists: any[];
   ideas: any[]; settings: any; hackathonTeams: any[]; mentorshipRequests: any[];
+  /** Single-use password-reset tokens (30 min TTL). Admin-delivered when no email service is configured. */
+  passwordResets: any[];
 }
 
 const EMPTY: DB = {
@@ -18,7 +20,7 @@ const EMPTY: DB = {
   hackathons: [], projects: [], certificates: [], badges: [], points: [],
   resources: [], announcements: [], notifications: [], feedback: [],
   challenges: [], submissions: [], gallery: [], aitools: [], techtalks: [], checklists: [], ideas: [],
-  settings: {}, hackathonTeams: [], mentorshipRequests: []
+  settings: {}, hackathonTeams: [], mentorshipRequests: [], passwordResets: []
 };
 
 export function readDB(): DB {

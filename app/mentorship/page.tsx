@@ -13,12 +13,12 @@ export default function MentorshipPage() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    const [c, d] = await Promise.all([
-      fetch("/api/mentorship").then((r) => r.json()).catch(() => null),
-      fetch("/api/dashboard").then((r) => r.json()).catch(() => null),
-    ]);
+    // One call: /api/mentorship returns the public directory AND (when signed
+    // in) this student's own requests. Calling /api/dashboard here too would
+    // 401 for logged-out visitors and put noise in the console.
+    const c = await fetch("/api/mentorship").then((r) => r.json()).catch(() => null);
     setMentors(c?.mentors || []);
-    setMine(d?.mentorshipRequests || []);
+    setMine(c?.mentorshipRequests || []);
     setLoading(false);
   }
   useEffect(() => { load(); }, []);

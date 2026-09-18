@@ -21,7 +21,7 @@ export default function CodingPage() {
       <SectionHeading eyebrow="Points · Rank · Badges" title="Coding Arena" sub="HackerRank / LeetCode / CodeChef-style practice. External platforms are references only — points here come from your own solves in this arena." status={{ label: `${(data.challenges || []).length} live`, tone: "green" }} />
       <GlassCard className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] font-bold uppercase tracking-widest text-amber-300">Monthly Contest Leaderboard</p><a href="/leaderboard" className="text-xs text-cyanx">Full board →</a></div>
-        <div className="mt-2 grid gap-1 text-sm">{(board.leaderboard || []).slice(0, 5).map((r: any) => (<div key={r.name + r.points} className="flex justify-between rounded-lg bg-white/[0.03] px-3 py-1.5"><span>#{r.rank} {r.name}</span><b className="text-cyanx">{r.points} pts · {r.badges} badges</b></div>))}{(board.leaderboard || []).length === 0 && <p className="text-sm text-muted">No ranked solvers yet — be first.</p>}</div>
+        <div className="mt-2 grid gap-1 text-sm">{(board.leaderboard || []).slice(0, 5).map((r: any, i: number) => (<div key={`${r.rank}-${r.name}-${i}`} className="flex justify-between rounded-lg bg-white/[0.03] px-3 py-1.5"><span>#{r.rank} {r.name}</span><b className="text-cyanx">{r.points} pts · {r.badges} badges</b></div>))}{(board.leaderboard || []).length === 0 && <p className="text-sm text-muted">No ranked solvers yet — be first.</p>}</div>
       </GlassCard>
       {out && <p role="status" className="glass p-3 text-sm">{out}</p>}
       {groups.map((g) => (
