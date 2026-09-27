@@ -24,9 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { useSpeechPipeline } from "@/hooks/useSpeechPipeline";
 import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/languages";
-import { MessageBubble, PipelineState, ToneRegister, CulturalNuanceAnalysis } from "@/types";
-import { CulturalNuancePanel } from "@/components/nuance/CulturalNuancePanel";
-import { analyzeCulturalNuance } from "@/lib/nuance/engine";
+import { MessageBubble, PipelineState } from "@/types";
 
 export default function TranslatorPage() {
   const [sourceLang, setSourceLang] = useState("kn"); // Kannada
@@ -36,18 +34,6 @@ export default function TranslatorPage() {
   const [manualInput, setManualInput] = useState("");
   const [isSwapping, setIsSwapping] = useState(false);
   const [manualError, setManualError] = useState<string | null>(null);
-
-  // Cultural Nuance and Tone Register state
-  const [activeRegister, setActiveRegister] = useState<ToneRegister>("professional");
-  const [nuanceAnalysis, setNuanceAnalysis] = useState<CulturalNuanceAnalysis | null>(() => {
-    return analyzeCulturalNuance({
-      sourceText: "ನಮಸ್ಕಾರ, ನಾನು ನಿಮ್ಮನ್ನು ಭೇಟಿಯಾಗಲು ಸಂತೋಷವಾಗಿದೆ.",
-      translatedText: "Hello, it's a pleasure to meet you.",
-      sourceLang: "kn",
-      targetLang: "en",
-      targetRegister: "professional",
-    });
-  });
 
   // Conversation history for active session
   const [messages, setMessages] = useState<MessageBubble[]>([
@@ -85,16 +71,6 @@ export default function TranslatorPage() {
     targetLang,
     autoPlayTranslation: autoPlayAudio,
     onTranscriptionComplete: (orig, trans, lat) => {
-      const analysis = analyzeCulturalNuance({
-        sourceText: orig,
-        translatedText: trans,
-        sourceLang,
-        targetLang,
-        targetRegister: activeRegister,
-      });
-      setNuanceAnalysis(analysis);
-      const activeTranslation = analysis.registerTranslations[activeRegister] || trans;
-
       const newMsg: MessageBubble = {
         id: `msg-${Date.now()}`,
         senderRole: "YOU",
@@ -102,7 +78,7 @@ export default function TranslatorPage() {
         sourceLang,
         targetLang,
         originalText: orig,
-        translatedText: activeTranslation,
+        translatedText: trans,
         confidence: 0.98,
         latencyMs: lat,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -110,22 +86,6 @@ export default function TranslatorPage() {
       setMessages((prev) => [newMsg, ...prev]);
     },
   });
-
-  // Handle user toggling between Professional, Casual, and Diplomatic
-  const handleSelectRegister = (register: ToneRegister, newText: string) => {
-    setActiveRegister(register);
-    if (messages.length > 0) {
-      setMessages((prev) => {
-        const copy = [...prev];
-        copy[0] = { ...copy[0], translatedText: newText };
-        return copy;
-      });
-    }
-    setTranslatedText(newText);
-    if (autoPlayAudio) {
-      speakTranslation(newText, targetLang);
-    }
-  };
 
   // Swap source & target languages
   const handleSwapLanguages = () => {
@@ -167,17 +127,7 @@ export default function TranslatorPage() {
       const data = await res.json();
       setManualError(null);
       const translated = data.translatedText || text;
-
-      const analysis = analyzeCulturalNuance({
-        sourceText: text,
-        translatedText: translated,
-        sourceLang,
-        targetLang,
-        targetRegister: activeRegister,
-      });
-      setNuanceAnalysis(analysis);
-      const activeTranslation = analysis.registerTranslations[activeRegister] || translated;
-      setTranslatedText(activeTranslation);
+      setTranslatedText(translated);
 
       const newMsg: MessageBubble = {
         id: `msg-${Date.now()}`,
@@ -186,7 +136,7 @@ export default function TranslatorPage() {
         sourceLang,
         targetLang,
         originalText: text,
-        translatedText: activeTranslation,
+        translatedText: translated,
         confidence: 0.99,
         latencyMs: data.latencyMs || 350,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -194,7 +144,7 @@ export default function TranslatorPage() {
       setMessages((prev) => [newMsg, ...prev]);
 
       if (autoPlayAudio) {
-        speakTranslation(activeTranslation, targetLang);
+        speakTranslation(translated, targetLang);
       }
     } catch {
       setManualError("Translation service is temporarily unavailable.");
@@ -528,16 +478,6 @@ export default function TranslatorPage() {
           </GlassCard>
         </div>
       </div>
-
-      {/* 3.5. CULTURAL & TONE NUANCE ENGINE */}
-      <CulturalNuancePanel
-        analysis={nuanceAnalysis}
-        activeRegister={activeRegister}
-        onSelectRegister={handleSelectRegister}
-        onPlayAudio={(txt) => speakTranslation(txt, targetLang)}
-        sourceLangName={getLanguageByCode(sourceLang).name}
-        targetLangName={getLanguageByCode(targetLang).name}
-      />
 
       {/* 4. CONVERSATION TRANSCRIPT HISTORY */}
       <div className="space-y-4 pt-4">

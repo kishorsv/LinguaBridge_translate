@@ -95,31 +95,3 @@ export interface AnalyticsMetric {
   weeklyActivity: { day: string; minutes: number; sessions: number }[];
 }
 
-export type ToneRegister = "professional" | "casual" | "diplomatic";
-
-export interface IdiomNuance {
-  phrase: string;
-  literalTranslation: string;
-  culturalMeaning: string;
-  targetEquivalent: string;
-  socialContext: string;
-  category: "Idiom" | "Proverb" | "Honorific" | "Colloquialism";
-  languageCode: string;
-}
-
-export interface CulturalNuanceAnalysis {
-  detectedTone: "Formal / Professional" | "Casual / Conversational" | "Diplomatic / Polite";
-  formalityScore: number;
-  politenessScore: number;
-  culturalConfidence: number;
-  activeRegister: ToneRegister;
-  idiomsDetected: IdiomNuance[];
-  culturalEtiquetteTips: string[];
-  registerTranslations: {
-    professional: string;
-    casual: string;
-    diplomatic: string;
-  };
-  explanation: string;
-}
-
