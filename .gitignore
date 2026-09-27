@@ -1,7 +1,8 @@
-# dependencies
+﻿# dependencies
 /node_modules
 /.pnp
 .pnp.js
+.yarn/install-state.gz
 
 # testing
 /coverage
@@ -31,8 +32,9 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
-# prisma
+# SQLite local DB
 prisma/*.db
 prisma/*.db-journal
+dev.db
+dev.db-journal

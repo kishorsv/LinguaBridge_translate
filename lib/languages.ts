@@ -1,163 +1,315 @@
-/**
- * Language Configuration System for LinguaBridge AI.
- * Provides metadata, speech synthesis mapping, Gemini voice settings,
- * and system prompts for simultaneous interview interpretation.
- */
+import type { LanguageItem, VoiceItem } from "../types/index.ts";
 
-export interface LanguageConfig {
-  code: string;           // BCP-47 locale tag
-  name: string;           // English name
-  nativeName: string;     // Native script name
-  isRtl?: boolean;
-  geminiVoice: string;    // Prebuilt Gemini Live voice suited for the language
-  webSpeechVoice?: string;
-  flagEmoji: string;
-}
+export const SUPPORTED_LANGUAGES: LanguageItem[] = [
+  {
+    code: "kn",
+    name: "Kannada",
+    nativeName: "ಕನ್ನಡ",
+    script: "Kannada",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "en",
+    name: "English",
+    nativeName: "English (US / Global)",
+    script: "Latin",
+    flag: "🇬🇧",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "hi",
+    name: "Hindi",
+    nativeName: "हिन्दी",
+    script: "Devanagari",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "te",
+    name: "Telugu",
+    nativeName: "తెలుగు",
+    script: "Telugu",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "ta",
+    name: "Tamil",
+    nativeName: "தமிழ்",
+    script: "Tamil",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "ml",
+    name: "Malayalam",
+    nativeName: "മലയാളം",
+    script: "Malayalam",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "mr",
+    name: "Marathi",
+    nativeName: "मराठी",
+    script: "Devanagari",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "bn",
+    name: "Bengali",
+    nativeName: "বাংলা",
+    script: "Bengali",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "gu",
+    name: "Gujarati",
+    nativeName: "ગુજરાતી",
+    script: "Gujarati",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "pa",
+    name: "Punjabi",
+    nativeName: "ਪੰਜਾਬੀ",
+    script: "Gurmukhi",
+    flag: "🇮🇳",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "ur",
+    name: "Urdu",
+    nativeName: "اردو",
+    script: "Arabic-Persian",
+    flag: "🇵🇰",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "es",
+    name: "Spanish",
+    nativeName: "Español",
+    script: "Latin",
+    flag: "🇪🇸",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "fr",
+    name: "French",
+    nativeName: "Français",
+    script: "Latin",
+    flag: "🇫🇷",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "de",
+    name: "German",
+    nativeName: "Deutsch",
+    script: "Latin",
+    flag: "🇩🇪",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "pt",
+    name: "Portuguese",
+    nativeName: "Português",
+    script: "Latin",
+    flag: "🇧🇷",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "ja",
+    name: "Japanese",
+    nativeName: "日本語",
+    script: "Kanji / Kana",
+    flag: "🇯🇵",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: true,
+  },
+  {
+    code: "ko",
+    name: "Korean",
+    nativeName: "한국어",
+    script: "Hangul",
+    flag: "🇰🇷",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+  {
+    code: "ar",
+    name: "Arabic",
+    nativeName: "العربية",
+    script: "Arabic",
+    flag: "🇸🇦",
+    isSupportedSTT: true,
+    isSupportedTTS: true,
+    isSupportedTrans: true,
+    popular: false,
+  },
+];
 
-export const SUPPORTED_LANGUAGES: Record<string, LanguageConfig> = {
-  'kn-IN': {
-    code: 'kn-IN',
-    name: 'Kannada',
-    nativeName: 'ಕನ್ನಡ',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'kn-IN',
-    flagEmoji: '🇮🇳',
+export const SUPPORTED_VOICES: VoiceItem[] = [
+  {
+    voiceId: "kn-IN-Kavya-Neural",
+    name: "Kavya (Neural)",
+    languageCode: "kn",
+    gender: "FEMALE",
+    provider: "GOOGLE",
+    isDefault: true,
   },
-  'en-US': {
-    code: 'en-US',
-    name: 'English (US)',
-    nativeName: 'English',
-    geminiVoice: 'Aoede',
-    webSpeechVoice: 'en-US',
-    flagEmoji: '🇺🇸',
+  {
+    voiceId: "kn-IN-Praveen-Neural",
+    name: "Praveen (Deep)",
+    languageCode: "kn",
+    gender: "MALE",
+    provider: "AZURE",
+    isDefault: false,
   },
-  'hi-IN': {
-    code: 'hi-IN',
-    name: 'Hindi',
-    nativeName: 'हिन्दी',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'hi-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "en-US-Jenny-Neural",
+    name: "Jenny (Natural US)",
+    languageCode: "en",
+    gender: "FEMALE",
+    provider: "AZURE",
+    isDefault: true,
   },
-  'ta-IN': {
-    code: 'ta-IN',
-    name: 'Tamil',
-    nativeName: 'தமிழ்',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'ta-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "en-US-Guy-Neural",
+    name: "Guy (Professional)",
+    languageCode: "en",
+    gender: "MALE",
+    provider: "OPENAI",
+    isDefault: false,
   },
-  'te-IN': {
-    code: 'te-IN',
-    name: 'Telugu',
-    nativeName: 'తెలుగు',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'te-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "hi-IN-Swara-Neural",
+    name: "Swara (Expressive)",
+    languageCode: "hi",
+    gender: "FEMALE",
+    provider: "GOOGLE",
+    isDefault: true,
   },
-  'ml-IN': {
-    code: 'ml-IN',
-    name: 'Malayalam',
-    nativeName: 'മലയാളം',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'ml-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "te-IN-Shruti-Neural",
+    name: "Shruti (Clear)",
+    languageCode: "te",
+    gender: "FEMALE",
+    provider: "GOOGLE",
+    isDefault: true,
   },
-  'mr-IN': {
-    code: 'mr-IN',
-    name: 'Marathi',
-    nativeName: 'मराठी',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'mr-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "ta-IN-Pallavi-Neural",
+    name: "Pallavi (Natural)",
+    languageCode: "ta",
+    gender: "FEMALE",
+    provider: "AZURE",
+    isDefault: true,
   },
-  'bn-IN': {
-    code: 'bn-IN',
-    name: 'Bengali',
-    nativeName: 'বাংলা',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'bn-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "ja-JP-Nanami-Neural",
+    name: "Nanami (Gentle)",
+    languageCode: "ja",
+    gender: "FEMALE",
+    provider: "GOOGLE",
+    isDefault: true,
   },
-  'gu-IN': {
-    code: 'gu-IN',
-    name: 'Gujarati',
-    nativeName: 'ગુજરાતી',
-    geminiVoice: 'Puck',
-    webSpeechVoice: 'gu-IN',
-    flagEmoji: '🇮🇳',
+  {
+    voiceId: "es-ES-Elvira-Neural",
+    name: "Elvira (Castilian)",
+    languageCode: "es",
+    gender: "FEMALE",
+    provider: "AZURE",
+    isDefault: true,
   },
-  'es-ES': {
-    code: 'es-ES',
-    name: 'Spanish',
-    nativeName: 'Español',
-    geminiVoice: 'Fenrir',
-    webSpeechVoice: 'es-ES',
-    flagEmoji: '🇪🇸',
+  {
+    voiceId: "fr-FR-Denise-Neural",
+    name: "Denise (Parisian)",
+    languageCode: "fr",
+    gender: "FEMALE",
+    provider: "GOOGLE",
+    isDefault: true,
   },
-  'fr-FR': {
-    code: 'fr-FR',
-    name: 'French',
-    nativeName: 'Français',
-    geminiVoice: 'Charon',
-    webSpeechVoice: 'fr-FR',
-    flagEmoji: '🇫🇷',
-  },
-  'de-DE': {
-    code: 'de-DE',
-    name: 'German',
-    nativeName: 'Deutsch',
-    geminiVoice: 'Fenrir',
-    webSpeechVoice: 'de-DE',
-    flagEmoji: '🇩🇪',
-  },
-  'ja-JP': {
-    code: 'ja-JP',
-    name: 'Japanese',
-    nativeName: '日本語',
-    geminiVoice: 'Kore',
-    webSpeechVoice: 'ja-JP',
-    flagEmoji: '🇯🇵',
-  },
-};
+];
 
-export function getLanguage(code: string): LanguageConfig {
-  const normalized = code.trim();
-  if (SUPPORTED_LANGUAGES[normalized]) {
-    return SUPPORTED_LANGUAGES[normalized];
-  }
-  // Try 2-letter fallback (e.g. "kn" -> "kn-IN")
-  const short = normalized.split('-')[0].toLowerCase();
-  for (const [key, lang] of Object.entries(SUPPORTED_LANGUAGES)) {
-    if (key.toLowerCase().startsWith(short)) {
-      return lang;
+export function getLanguageByCode(code: string): LanguageItem {
+  return (
+    SUPPORTED_LANGUAGES.find((lang) => lang.code.toLowerCase() === code.toLowerCase()) || {
+      code,
+      name: code.toUpperCase(),
+      nativeName: code.toUpperCase(),
+      flag: "🌐",
+      isSupportedSTT: true,
+      isSupportedTTS: true,
+      isSupportedTrans: true,
     }
-  }
-  return SUPPORTED_LANGUAGES['en-US'];
+  );
 }
 
-export function isValidLanguage(code: string): boolean {
-  return Boolean(SUPPORTED_LANGUAGES[code] || Object.keys(SUPPORTED_LANGUAGES).some(k => k.startsWith(code)));
+export function getVoicesForLanguage(code: string): VoiceItem[] {
+  const list = SUPPORTED_VOICES.filter((v) => v.languageCode.toLowerCase() === code.toLowerCase());
+  if (list.length > 0) return list;
+  return [
+    {
+      voiceId: `${code}-default`,
+      name: `${getLanguageByCode(code).name} Voice (Standard)`,
+      languageCode: code,
+      gender: "FEMALE",
+      provider: "BROWSER",
+      isDefault: true,
+    },
+  ];
 }
 
-/**
- * Builds the high-fidelity simultaneous interpretation system instruction
- * for Gemini Live bidirectional voice streaming.
- */
-export function buildInterpreterSystemInstruction(sourceLangCode: string, targetLangCode: string): string {
-  const source = getLanguage(sourceLangCode);
-  const target = getLanguage(targetLangCode);
-
-  return `You are LinguaBridge AI, an ultra-low-latency professional simultaneous interpreter specialized for technical and corporate interviews.
-Active Language Pair:
-- Language A: ${source.name} (${source.code}, ${source.nativeName})
-- Language B: ${target.name} (${target.code}, ${target.nativeName})
-
-OPERATING INSTRUCTIONS:
-1. When you receive speech in ${source.name}, immediately speak the simultaneous translation in ${target.name}.
-2. When you receive speech in ${target.name}, immediately speak the simultaneous translation in ${source.name}.
-3. ZERO CONVERSATIONAL FILLERS: Do NOT greet, do NOT explain, and do NOT say "The candidate said" or "The interviewer asked". Output ONLY the direct translated speech.
-4. Professional fidelity: Preserve technical terminology (e.g., algorithms, databases, architecture terms, frameworks) accurately.
-5. Natural conversational flow: Produce idiomatic speech with natural pacing, tone, and inflection.
-6. Real-time stream: Begin audio response immediately without waiting for long pauses.`;
-}
